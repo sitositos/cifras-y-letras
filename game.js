@@ -14,6 +14,13 @@ let level = 'adults';
 try { level = localStorage.getItem('cyl-level') || 'adults'; } catch (e) {}
 if (!LEVELS[level]) level = 'adults';
 const cfg = () => LEVELS[level];
+function getVow() {
+  const c = cfg(); let v = 0;
+  try { v = +localStorage.getItem('cyl-vow-' + level); } catch (e) {}
+  if (!v) v = Math.round(c.n * .4);
+  return Math.min(c.n - c.min, Math.max(c.min, v));
+}
+function setVow(v) { try { localStorage.setItem('cyl-vow-' + level, v); } catch (e) {} }
 
 let game = { round: 0, score: 0 };
 let timer = null;
@@ -59,17 +66,17 @@ function nextRound() {
 function letterPick() {
   const c = cfg().con ? Object.fromEntries(Object.entries(CON).filter(([k]) => cfg().con.includes(k))) : CON;
   L = { letters: [], v: bag(VOW), c: bag(c), word: [] };
-  $('#lHelp').textContent = `Elige ${cfg().n} letras (mínimo ${cfg().min} vocales y ${cfg().min} consonantes).`;
+  $('#lHelp').textContent = `Elige ${cfg().n} letras (${getVow()} vocales y ${cfg().n - getVow()} consonantes).`;
   renderPick(); show('lPick');
 }
 function renderPick() {
-  const n = cfg().n, mx = n - cfg().min;
+  const n = cfg().n, mv = getVow(), mc = n - mv;
   const nv = L.letters.filter(x => 'AEIOU'.includes(x)).length, nc = L.letters.length - nv;
   $('#lSlots').innerHTML = Array.from({ length: n }, (_, i) =>
     L.letters[i] ? `<div class="slot f">${L.letters[i]}</div>` : '<div class="slot"></div>').join('');
   const full = L.letters.length >= n;
-  $('#bVowel').disabled = full || nv >= mx;
-  $('#bCons').disabled = full || nc >= mx;
+  $('#bVowel').disabled = full || nv >= mv;
+  $('#bCons').disabled = full || nc >= mc;
   $('#lGo').disabled = !full;
 }
 function draw(kind) {
@@ -250,6 +257,8 @@ function renderHome() {
   const c = cfg();
   $('#rules').innerHTML = `<li><b>Letras:</b> elige ${c.n} letras y forma la palabra más larga (${c.ltime} s). 1 punto por letra, el doble si usas las ${c.n}.</li>` +
     `<li><b>Cifras:</b> llega al número objetivo (${c.tmin}-${c.tmax}) con ${c.nn} números y + − × ÷ (${c.ntime} s). 10 puntos si lo clavas, ${c.tiers[1][1]} si te quedas a ${c.tiers[1][0]} o menos, ${c.tiers[2][1]} a ${c.tiers[2][0]}.</li>`;
+  $('#vNum').textContent = getVow(); $('#cNum').textContent = c.n - getVow();
+  $('#vMinus').disabled = getVow() <= c.min; $('#vPlus').disabled = getVow() >= c.n - c.min;
   const b = loadBest();
   $('#best').textContent = b ? `Tu récord (${c.name}): ${b} puntos` : '';
 }
@@ -259,6 +268,8 @@ $('#levels').onclick = e => {
   try { localStorage.setItem('cyl-level', level); } catch (err) {}
   renderHome();
 };
+$('#vMinus').onclick = () => { setVow(getVow() - 1); renderHome(); };
+$('#vPlus').onclick = () => { setVow(getVow() + 1); renderHome(); };
 function home() {
   game = { round: 0, score: 0, started: false }; header(); renderHome(); show('home');
 }

@@ -44,3 +44,9 @@ button.go{background:var(--go);border-color:#46c05d}
 a{color:#8fd3ff}
 #levels button{font-size:20px}
 #levels button.sel{background:var(--tile);color:var(--tileInk);border-color:#b58d12}
+
+.mix{background:#07281f;border-radius:12px;padding:8px 12px;display:flex;flex-direction:column;gap:6px}
+.mixrow{display:flex;align-items:center;gap:12px;font-size:18px}
+.mixrow span{flex:1}
+.mixrow button{flex:none;width:52px;font-size:26px;padding:4px}
+.mixrow b{min-width:28px;text-align:center;font-size:24px;color:var(--tile)}
