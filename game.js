@@ -14,6 +14,12 @@ let level = 'adults';
 try { level = localStorage.getItem('cyl-level') || 'adults'; } catch (e) {}
 if (!LEVELS[level]) level = 'adults';
 const cfg = () => LEVELS[level];
+function letN() {
+  let v = 0;
+  try { v = +localStorage.getItem('cyl-n-' + level); } catch (e) {}
+  return Math.min(14, Math.max(4, v || cfg().n));
+}
+function setLetN(v) { try { localStorage.setItem('cyl-n-' + level, v); } catch (e) {} }
 
 let game = { round: 0, score: 0 };
 let timer = null;
@@ -59,11 +65,11 @@ function nextRound() {
 function letterPick() {
   const c = cfg().con ? Object.fromEntries(Object.entries(CON).filter(([k]) => cfg().con.includes(k))) : CON;
   L = { letters: [], v: bag(VOW), c: bag(c), word: [] };
-  $('#lHelp').textContent = `Elige ${cfg().n} letras. Tantas vocales y consonantes como quieras.`;
+  $('#lHelp').textContent = `Elige ${letN()} letras. Tantas vocales y consonantes como quieras.`;
   renderPick(); show('lPick');
 }
 function renderPick() {
-  const n = cfg().n;
+  const n = letN();
   const nv = L.letters.filter(x => 'AEIOU'.includes(x)).length, nc = L.letters.length - nv;
   $('#lSlots').innerHTML = Array.from({ length: n }, (_, i) =>
     L.letters[i] ? `<div class="slot f">${L.letters[i]}</div>` : '<div class="slot"></div>').join('');
@@ -106,7 +112,7 @@ document.addEventListener('keydown', e => {
 function lettersDone() {
   const w = L.word.map(i => L.letters[i]).join('');
   L.final = w;
-  L.pts = w.length === cfg().n ? 2 * w.length : w.length;
+  L.pts = w.length === letN() ? 2 * w.length : w.length;
   $('#lResWord').textContent = w || '—';
   $('#lResInfo').textContent = w ? `${w.length} letras: ${L.pts} puntos si existe.` : 'No has formado ninguna palabra: 0 puntos.';
   const rae = $('#lRae');
@@ -238,7 +244,7 @@ $('#nrNext').onclick = () => { game.round++; nextRound(); };
 function finish() {
   const best = loadBest();
   $('#fScore').textContent = game.score;
-  const max = 3 * 2 * cfg().n + 3 * 10;
+  const max = 3 * 2 * letN() + 3 * 10;
   let msg = `Máximo posible: ${max}.`;
   if (game.score > best) { saveBest(game.score); msg += ' ¡Nuevo récord!'; }
   else msg += ` Tu récord: ${best}.`;
@@ -248,8 +254,10 @@ function finish() {
 function renderHome() {
   document.querySelectorAll('#levels button').forEach(b => b.classList.toggle('sel', b.dataset.lv === level));
   const c = cfg();
-  $('#rules').innerHTML = `<li><b>Letras:</b> elige ${c.n} letras y forma la palabra más larga (${c.ltime} s). 1 punto por letra, el doble si usas las ${c.n}.</li>` +
+  $('#rules').innerHTML = `<li><b>Letras:</b> elige ${letN()} letras y forma la palabra más larga (${c.ltime} s). 1 punto por letra, el doble si usas las ${letN()}.</li>` +
     `<li><b>Cifras:</b> llega al número objetivo (${c.tmin}-${c.tmax}) con ${c.nn} números y + − × ÷ (${c.ntime} s). 10 puntos si lo clavas, ${c.tiers[1][1]} si te quedas a ${c.tiers[1][0]} o menos, ${c.tiers[2][1]} a ${c.tiers[2][0]}.</li>`;
+  $('#nLet').textContent = letN();
+  $('#nMinus').disabled = letN() <= 4; $('#nPlus').disabled = letN() >= 14;
   const b = loadBest();
   $('#best').textContent = b ? `Tu récord (${c.name}): ${b} puntos` : '';
 }
@@ -259,6 +267,8 @@ $('#levels').onclick = e => {
   try { localStorage.setItem('cyl-level', level); } catch (err) {}
   renderHome();
 };
+$('#nMinus').onclick = () => { setLetN(letN() - 1); renderHome(); };
+$('#nPlus').onclick = () => { setLetN(letN() + 1); renderHome(); };
 function home() {
   game = { round: 0, score: 0, started: false }; header(); renderHome(); show('home');
 }
