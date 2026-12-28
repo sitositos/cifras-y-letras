@@ -114,6 +114,7 @@ function lettersDone() {
   L.final = w;
   L.pts = w.length === letN() ? 2 * w.length : w.length;
   $('#lResWord').textContent = w || '—';
+  $('#lResTiles').innerHTML = L.letters.map(c => `<div class="tile">${c}</div>`).join('');
   $('#lResInfo').textContent = w ? `${w.length} letras: ${L.pts} puntos si existe.` : 'No has formado ninguna palabra: 0 puntos.';
   const rae = $('#lRae');
   rae.style.display = w ? '' : 'none';

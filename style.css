@@ -50,3 +50,4 @@ a{color:#8fd3ff}
 .mixrow span{flex:1}
 .mixrow button{flex:none;width:52px;font-size:26px;padding:4px}
 .mixrow b{min-width:28px;text-align:center;font-size:24px;color:var(--tile)}
+.tiles.small .tile{width:40px;height:46px;font-size:22px}
